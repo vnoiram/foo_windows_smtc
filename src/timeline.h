@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace wadfs_smtc {
+namespace windows_smtc {
 inline constexpr std::int64_t ticks_per_second = 10000000;
 
 inline std::int64_t seconds_to_ticks(double seconds) noexcept {

@@ -13,9 +13,9 @@
 #include <memory>
 
 DECLARE_COMPONENT_VERSION(
-    "WADFS Windows Media Transport", "0.1.0",
+    "Windows SMTC for foobar2000", "0.1.0",
     "Publishes foobar2000 track tags and playback progress to Windows SMTC.");
-VALIDATE_COMPONENT_FILENAME("foo_wadfs_smtc.dll");
+VALIDATE_COMPONENT_FILENAME("foo_windows_smtc.dll");
 
 namespace {
 using namespace winrt::Windows::Media;
@@ -147,12 +147,12 @@ private:
             logged_failure_ = false;
         } catch (const winrt::hresult_error& error) {
             if (!logged_failure_) {
-                console::printf("WADFS SMTC: Windows rejected an update (0x%08X).",
+                console::printf("Windows SMTC: Windows rejected an update (0x%08X).",
                                 static_cast<unsigned int>(error.code().value));
             }
             logged_failure_ = true;
         } catch (...) {
-            if (!logged_failure_) console::error("WADFS SMTC: Could not update playback information.");
+            if (!logged_failure_) console::error("Windows SMTC: Could not update playback information.");
             logged_failure_ = true;
         }
     }
@@ -207,7 +207,7 @@ private:
     }
 
     void publish_timeline() {
-        const auto time = wadfs_smtc::make_timeline(duration_, position_);
+        const auto time = windows_smtc::make_timeline(duration_, position_);
         SystemMediaTransportControlsTimelineProperties props;
         props.StartTime(TimeSpan{0});
         props.EndTime(TimeSpan{time.duration});
@@ -247,29 +247,29 @@ private:
                             break;
                         }
                     } catch (...) {
-                        console::error("WADFS SMTC: Could not apply a media button.");
+                        console::error("Windows SMTC: Could not apply a media button.");
                     }
                 });
             } catch (...) {
-                console::error("WADFS SMTC: Could not queue a media button.");
+                console::error("Windows SMTC: Could not queue a media button.");
             }
         });
         try {
             seeks_ = controls_.PlaybackPositionChangeRequested([accepting](auto const&, auto const& args) {
                 try {
                     const double seconds = static_cast<double>(args.RequestedPlaybackPosition().count())
-                        / wadfs_smtc::ticks_per_second;
+                        / windows_smtc::ticks_per_second;
                     fb2k::inMainThread([accepting, seconds] {
                         if (!accepting->load() || !std::isfinite(seconds) || seconds < 0) return;
                         try {
                             auto player = play_control::get();
                             if (player->playback_can_seek()) player->playback_seek(seconds);
                         } catch (...) {
-                            console::error("WADFS SMTC: Could not apply a seek.");
+                            console::error("Windows SMTC: Could not apply a seek.");
                         }
                     });
                 } catch (...) {
-                    console::error("WADFS SMTC: Could not queue a seek.");
+                    console::error("Windows SMTC: Could not queue a seek.");
                 }
             });
         } catch (...) {
@@ -293,10 +293,10 @@ public:
         try {
             publisher_ = std::make_unique<publisher>();
         } catch (const winrt::hresult_error& error) {
-            console::printf("WADFS SMTC: Initialization failed (0x%08X).",
+            console::printf("Windows SMTC: Initialization failed (0x%08X).",
                             static_cast<unsigned int>(error.code().value));
         } catch (...) {
-            console::error("WADFS SMTC: Initialization failed.");
+            console::error("Windows SMTC: Initialization failed.");
         }
     }
 

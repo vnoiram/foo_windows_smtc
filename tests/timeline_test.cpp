@@ -4,8 +4,8 @@
 #include <limits>
 
 int main() {
-    using wadfs_smtc::make_timeline;
-    using wadfs_smtc::seconds_to_ticks;
+    using windows_smtc::make_timeline;
+    using windows_smtc::seconds_to_ticks;
     assert(seconds_to_ticks(0.125) == 1250000);
     assert(seconds_to_ticks(0.0000001) == 1);
     assert(seconds_to_ticks(-1) == 0);
